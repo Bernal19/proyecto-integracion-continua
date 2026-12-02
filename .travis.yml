@@ -1,0 +1,22 @@
+os: linux
+dist: jammy
+language: node_js
+node_js:
+  - "22.11"
+
+cache: npm
+
+install:
+  - npm ci
+
+script:
+  - npm test
+  - |
+    if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
+      cp .env.example .env
+      docker compose up -d --wait --wait-timeout 120
+      npm run test:integration
+      docker compose down
+    else
+      echo "Docker Compose no está disponible en este entorno; solo se ejecutaron pruebas unitarias."
+    fi
